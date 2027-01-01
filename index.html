@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bearblog Frontend • Now Sandbox</title>
+<link rel="stylesheet" href="./sandbox.css">
+<link rel="stylesheet" href="./observer.css">
+<script src="./observer.js" defer></script>
+<script src="./sandbox.js" defer></script>
+</head>
+<body>
+<aside class="sandbox-bar" aria-label="Kontrol sandbox">
+  <span>OFFLINE DESIGN → GITHUB SANDBOX</span>
+  <div><button type="button" id="layer" aria-pressed="true">Observer Layer</button> <button type="button" id="theme">Ganti tema</button></div>
+  <small id="result" role="status">Memuat widget…</small>
+</aside>
+<header class="site-header">
+  <a class="brand" href="./">okkyachmad<span aria-hidden="true"></span></a>
+  <nav aria-label="Navigasi"><a href="./">Home</a><a href="#blog">Blog</a><a href="https://okkyachmad.com/watchlist/">Watchlist</a><a href="https://okkyachmad.com/guestbook/">Guestbook</a></nav>
+</header>
+<main>
+  <section class="intro"><p>Anggep aja ini adalah area digital independen milik saya yang dibangun buat nulis atau naroh berbagai macam hal yang tiba-tiba masuk dan lewat di pikiran saya.</p><p>Mau lebih kenal sama saya? Boleh klik <a href="https://okkyachmad.com/">di sini</a>.</p></section>
+  <section id="observer-now" data-observer-now="sandbox" hidden aria-label="Now"></section>
+  <section id="blog">
+    <h2>Tulisan terakhir</h2>
+    <ul class="posts">
+      <li><time datetime="2026-12-19">19 Dec 2026</time><span>Barangkali Ada yang Membutuhkan</span></li>
+      <li><time datetime="2026-12-04">04 Dec 2026</time><span>Ketika Semua Penulis Akhirnya Banting Setir</span></li>
+      <li><time datetime="2024-05-16">16 May 2024</time><span>Kenapa Memutuskan Untuk Menulis Lagi?</span></li>
+      <li><time datetime="2019-12-04">04 Dec 2019</time><span>Mulai Baru Dengan Domain Lama</span></li>
+    </ul>
+    <p class="note">Arsip contoh untuk menguji fallback. <a href="https://okkyachmad.com/">Buka blog asli.</a></p>
+  </section>
+</main>
+<footer>Sandbox • The Quiet Observer v1.4 <span>Experiment 001</span></footer>
+<noscript><p class="note">JavaScript tidak aktif. Konten contoh tetap tersedia.</p></noscript>
+</body>
+</html>
