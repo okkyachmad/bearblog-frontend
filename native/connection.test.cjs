@@ -7,17 +7,17 @@ const config=require('./dev/config.json');
 const source=fs.readFileSync(__dirname+'/dev/observer.js','utf8');
 const host='okkyachmadlainnya.bearblog.dev';
 async function simulate(o={}){
- const opt={hostname:host,pathname:'/',meta:true,css:'v023',bodyClass:'home',config, ...o};
+ const opt={hostname:host,pathname:'/',meta:true,css:'v030',bodyClass:'home',config, ...o};
  let calls=0,mutations=0;
  const attrs={classList:{contains:x=>x===opt.bodyClass,add:()=>mutations++}};
  const header={querySelector:()=>({})},main={},footer={};
  const document={currentScript:{src:'https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.js?v=native-connect-01'},readyState:'complete',documentElement:{},body:attrs,
  querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?(opt.meta?{}:null):s==='meta[property="og:type"]'?(opt.article?{getAttribute:()=>opt.article}:null):s==='link[rel="canonical"]'?(opt.canonical?{getAttribute:()=>opt.canonical}:null):({'body > header':header,'body > main':main,'body > footer':footer}[s]),
  createElement:()=>{mutations++;throw Error('unexpected activation')}};
- if(opt.early)document[Symbol.for('observer.native.config.v023')]=Promise.resolve(opt.config);
+ if(opt.early)document[Symbol.for('observer.native.config.v030')]=Promise.resolve(opt.config);
  const context=vm.createContext({location:{protocol:'https:',hostname:opt.hostname,pathname:opt.pathname,origin:'https://'+opt.hostname},document,URL,AbortController,setTimeout,clearTimeout,
  getComputedStyle:()=>({getPropertyValue:()=>opt.css}),
- fetch:async (u,opts)=>{calls++;assert.equal(u,'https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=023');assert.equal(opts.credentials,'omit');if(opt.fail)throw Error('offline');return {ok:true,headers:new Map(),text:async()=>JSON.stringify(opt.config)}}});
+ fetch:async (u,opts)=>{calls++;assert.equal(u,'https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=030');assert.equal(opts.credentials,'omit');if(opt.fail)throw Error('offline');return {ok:true,headers:new Map(),text:async()=>JSON.stringify(opt.config)}}});
  for(let i=0;i<(opt.copies||1);i++)vm.runInContext(source,context);
  await new Promise(r=>setImmediate(r));return {calls,mutations};
 }

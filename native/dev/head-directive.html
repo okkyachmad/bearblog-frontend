@@ -18,12 +18,17 @@
     try { const v = JSON.parse(localStorage.getItem('observer-native-light')); if (typeof v === 'boolean') light = v; } catch {}
     const root = document.documentElement;
     root.setAttribute('data-ob-prepaint', light ? 'light' : 'dark');
+    if(publicPost){try{
+      const prior=Number(JSON.parse(localStorage.getItem('observer-native-font'))??16);
+      const size=Number(JSON.parse(localStorage.getItem('observer-native-font-v030'))??(prior===16?18:prior))||18;
+      root.style.setProperty('--ob-prepaint-reading-size',Math.max(13,Math.min(22,size))+'px');
+    }catch{}}
     setTimeout(() => root.removeAttribute('data-ob-prepaint'), 7500);
     // Start the same public config request while the browser parses the page.
     // The deferred asset consumes this promise; never fetch content or credentials.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
-    document[Symbol.for('observer.native.config.v023')] = fetch('https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=023', {credentials:'omit', mode:'cors', signal:controller.signal})
+    document[Symbol.for('observer.native.config.v030')] = fetch('https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=030', {credentials:'omit', mode:'cors', signal:controller.signal})
       .then(async r => {
         if (!r.ok || +r.headers.get('content-length') > 16000) return null;
         const raw = await r.text();
@@ -36,15 +41,15 @@
 html[data-ob-prepaint="dark"]{--ob-early-bg:#151515;--ob-early-fg:#deddd7;--ob-early-muted:#a6a49d;--ob-early-accent:#cbb16b;color-scheme:dark}
 html[data-ob-prepaint="light"]{--ob-early-bg:#f8f7f2;--ob-early-fg:#34473e;--ob-early-muted:#657268;--ob-early-accent:#806016;color-scheme:light}
 html[data-ob-prepaint]{background:var(--ob-early-bg)}
-html[data-ob-prepaint] body:not(.ob-native){--background-color:var(--ob-early-bg);--text-color:var(--ob-early-fg);--heading-color:var(--ob-early-fg);--link-color:var(--ob-early-accent);--visited-color:var(--ob-early-accent);--blockquote-color:var(--ob-early-muted);background:var(--ob-early-bg);color:var(--ob-early-fg);box-sizing:border-box;max-width:520px;margin:0 auto;padding:0 20px 12px;font:14px/1.5 Arial,sans-serif}
-html[data-ob-prepaint] body:not(.ob-native)>header{min-height:60px;padding:8px 0;display:flex;align-items:center;gap:8px;margin:0 0 14px}
-html[data-ob-prepaint] body:not(.ob-native)>header .title h1{font:600 16px/1.3 Arial,sans-serif;margin:0}
+html[data-ob-prepaint] body:not(.ob-native){--background-color:var(--ob-early-bg);--text-color:var(--ob-early-fg);--heading-color:var(--ob-early-fg);--link-color:var(--ob-early-accent);--visited-color:var(--ob-early-accent);--blockquote-color:var(--ob-early-muted);background:var(--ob-early-bg);color:var(--ob-early-fg);box-sizing:border-box;max-width:720px;margin:0 auto;padding:0 clamp(16px,4vw,24px) 16px;font:17px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-ob-prepaint] body:not(.ob-native)>header{min-height:68px;padding:10px 0;display:flex;align-items:center;gap:8px;margin:0 0 20px}
+html[data-ob-prepaint] body:not(.ob-native)>header .title h1{font:650 20px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.3px;margin:0}
 html[data-ob-prepaint] body:not(.ob-native) a{color:var(--ob-early-accent)}
-html[data-ob-prepaint] body.post:not(.ob-native)>header{margin-bottom:4px}
-html[data-ob-prepaint] body.post:not(.ob-native)>main{font-size:16px;line-height:1.4}
-html[data-ob-prepaint] body.post:not(.ob-native)>main>h1:first-of-type{font:500 24px/1.3 Georgia,serif;margin:4px 0}
-html[data-ob-prepaint] body.post:not(.ob-native)>main p{margin:0 0 12px}
-html[data-ob-prepaint] body.post:not(.ob-native)>main time{font:12px/1.4 Arial,sans-serif;color:var(--ob-early-muted)}
+html[data-ob-prepaint] body.post:not(.ob-native)>header{margin-bottom:12px}
+html[data-ob-prepaint] body.post:not(.ob-native)>main{font-size:var(--ob-prepaint-reading-size,18px);line-height:1.7}
+html[data-ob-prepaint] body.post:not(.ob-native)>main>h1:first-of-type{font:650 clamp(27px,5vw,32px)/1.25 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:4px 0 8px}
+html[data-ob-prepaint] body.post:not(.ob-native)>main p{margin:0 0 20px}
+html[data-ob-prepaint] body.post:not(.ob-native)>main time{font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ob-early-muted)}
 </style>
-<link rel="stylesheet" href="https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.css?v=native-connect-01">
-<script defer src="https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.js?v=native-connect-01"></script>
+<link rel="stylesheet" href="https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.css?v=030">
+<script defer src="https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.js?v=030"></script>

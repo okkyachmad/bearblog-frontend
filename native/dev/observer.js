@@ -1,7 +1,7 @@
-/* Observer Native v0.2.3 — progressive enhancement of Bear Blog, sandbox only. */
+/* Observer Native v0.3.0 — progressive enhancement of Bear Blog, sandbox only. */
 (() => {
   'use strict';
-  const HOST='okkyachmadlainnya.bearblog.dev', RELEASE='0.2.3';
+  const HOST='okkyachmadlainnya.bearblog.dev', RELEASE='0.3.0';
   const ROUTES=new Map([['/','home'],['/blog/','blog']]);
   const PUBLIC='https://okkyachmad.com';
   const PAGES=[{title:'About',url:PUBLIC+'/about/'},{title:'Watchlist',url:'/#watchlist'},{title:'Guestbook',url:'/#guestbook'}];
@@ -45,8 +45,9 @@
   function allowed(loc,meta,articleType,canonical){return !!routeFor(loc,meta,articleType,canonical)}
   function nativeDate(main){const h=main?.querySelector('h1'),p=h?.nextElementSibling;return p?.matches('p')&&p.querySelector('time[datetime]')&&p.textContent.trim()===p.querySelector('time').textContent.trim()?p:null}
 
+  function readerFont(previous,current){const p=Number(previous??16);return Math.max(13,Math.min(22,Number(current??(p===16?18:p))||18))}
   function matches(posts,q){q=q.trim().toLocaleLowerCase('id');return q?posts.filter(p=>(p.title+' '+(p.body||'')).toLocaleLowerCase('id').includes(q)).slice(0,12):[]}
-  if(typeof module==='object'&&module.exports){module.exports={publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,routeFor,nativeDate,matches,redundantLinks};return}
+  if(typeof module==='object'&&module.exports){module.exports={publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,routeFor,nativeDate,matches,redundantLinks,readerFont};return}
   if(location.protocol!=='https:'||location.hostname!==HOST)return;
   const route=routeFor(location,document.querySelector('meta[name="okkyachmadlainnya"]'),document.querySelector('meta[property="og:type"]')?.getAttribute?.('content'),document.querySelector('link[rel="canonical"]')?.getAttribute?.('href'));
   const clearEarly=()=>document.documentElement.removeAttribute?.('data-ob-prepaint');
@@ -59,13 +60,12 @@
   if(document[initKey])return;
   document[initKey]=true;
   const asset=path=>new URL(path,src).href, ORIGIN=location.origin;
-  const icons={home:'<path d="m3 10 9-7 9 7"/><path d="M5 9v12h5v-7h4v7h5V9"/>',moon:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/>',film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10"/>',book:'<path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2v15"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',check:'<path d="m5 12 4 4 10-10"/>',chev:'<path d="m9 18 6-6-6-6"/>'};
+  const icons={moon:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/>',film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10"/>',book:'<path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2v15"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',check:'<path d="m5 12 4 4 10-10"/>',chev:'<path d="m9 18 6-6-6-6"/>'};
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
   function icon(name){const n=el('span','ob-icon');n.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+icons[name]+'</svg>';return n}
   function anchor(label,url,cls){const a=el('a',cls,label);a.href=url;return a}
   function button(label,fn,cls){const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b}
   function iconButton(name,label,fn,cls){const b=button('',fn,cls);b.append(icon(name));b.setAttribute('aria-label',label);b.title=label;return b}
-  function iconLink(name,label,url,cls){const a=anchor('',url,cls);a.append(icon(name));a.setAttribute('aria-label',label);a.title=label;return a}
   function get(key,fallback){try{return JSON.parse(localStorage.getItem('observer-native-'+key))??fallback}catch{return fallback}}
   function set(key,v){try{localStorage.setItem('observer-native-'+key,JSON.stringify(v))}catch{}}
   async function request(url,max=500000,mode='text'){
@@ -108,7 +108,7 @@
     }return out;
   }
   function feedPosts(){return feedPromise??=request(ORIGIN+'/feed/',1500000).then(parseFeed).catch(e=>{feedPromise=null;throw e})}
-  function card(p){const a=anchor('',p.url,'ob-post'),meta=el('div','ob-meta'),title=el('div','ob-post-title');meta.append(el('span','',formatDate(p.date)),el('span','',(p.tags||[]).join(' · ')));title.append(el('span','',p.title),el('span','','↗'));a.append(meta,title);return a}
+  function card(p){const a=anchor('',p.url,'ob-post'),meta=el('div','ob-meta'),title=el('div','ob-post-title');meta.append(el('span','',formatDate(p.date)),el('span','',(p.tags||[]).join(' · ')));title.append(el('span','',p.title));a.append(meta,title);return a}
   function pageCard(title,url,name){const a=anchor('',url,'ob-page-card'),chev=icon('chev');chev.classList.add('ob-chevron');a.append(icon(name),el('span','',title),chev);return a}
   function copyButton(withIcon){let timer;const b=button('',async()=>{
     const url=location.origin+location.pathname;try{await navigator.clipboard.writeText(url);clearTimeout(timer);label('Copied!',true);timer=setTimeout(()=>label('Share',false),2000)}catch{window.prompt('Salin tautan artikel',url)}
@@ -128,7 +128,7 @@
     window.visualViewport?.addEventListener('resize',adjust);window.visualViewport?.addEventListener('scroll',adjust);window.addEventListener('resize',adjust);
   }
   function buildHome(main,config){
-    const profile=el('section','ob-profile'),avatar=el('img','ob-avatar'),avatarLink=anchor('',PAGES[0].url);avatar.width=avatar.height=56;avatar.alt='About me';avatar.src=asset('avatar.webp');avatar.addEventListener('error',()=>{avatar.src=asset('../../preview/avatar.jpg')},{once:true});avatarLink.append(avatar);profile.append(avatarLink,el('p','ob-bio',config.bio));
+    const profile=el('section','ob-profile'),avatar=el('img','ob-avatar'),avatarLink=anchor('',PAGES[0].url);avatar.width=avatar.height=72;avatar.alt='About me';avatar.src=asset('avatar.webp');avatar.addEventListener('error',()=>{avatar.src=asset('../../preview/avatar.jpg')},{once:true});avatarLink.append(avatar);profile.append(avatarLink,el('p','ob-bio',config.bio));
     const tabs=el('nav','ob-tabs');tabs.setAttribute('aria-label','Rooms');const panel=el('section','ob-panel');panel.id='ob-panel';
     let token=0,guestSection=null;const entries=new Map();
     const nativeLists=[...main.querySelectorAll('ul.blog-posts')].filter(n=>!n.hidden);
@@ -181,14 +181,13 @@
   function buildReader(main,header){
     const h=main.querySelector('h1'),date=nativeDate(main);if(!h||!date)throw Error('No native article metadata');
     const controls=el('div','ob-reader-controls'),meta=el('div','ob-reader-meta'),size=el('div','ob-aa');size.hidden=true;
-    let font=Math.max(13,Math.min(22,Number(get('font',16))||16));const value=el('span','',font+'px');
-    function setFont(v){font=Math.max(13,Math.min(22,v));document.body.style.setProperty('--ob-reading-size',font+'px');value.textContent=font+'px';set('font',font);update()}
+    let font=readerFont(get('font',16),get('font-v030',null));const value=el('span','',font+'px');
+    function setFont(v){font=Math.max(13,Math.min(22,v));document.body.style.setProperty('--ob-reading-size',font+'px');value.textContent=font+'px';set('font-v030',font);update()}
     const aa=button('Aa',()=>{size.hidden=!size.hidden;aa.setAttribute('aria-expanded',String(!size.hidden))});aa.setAttribute('aria-label','Ukuran teks');aa.setAttribute('aria-expanded','false');aa.setAttribute('aria-controls','ob-font-size');size.id='ob-font-size';size.append(button('−',()=>setFont(font-1)),value,button('+',()=>setFont(font+1)));controls.append(size,aa);meta.append(controls);h.after(meta);
     // Move the native date node without modifying article content.
     meta.prepend(date);
-    header.prepend(iconLink('home','Home','/','ob-home-button'));
     const track=el('div','ob-progress-track'),progress=el('span','ob-progress');track.append(progress);track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progres membaca');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');header.append(track);
-    const ending=el('div','ob-ending'),guest=anchor('',PAGES[2].url);guest.append(icon('book'),el('span','','Isi Guestbox'));ending.append(iconLink('home','Home','/'),guest,copyButton(true));main.after(ending);
+    const ending=el('div','ob-ending'),guest=anchor('',PAGES[2].url);guest.append(icon('book'),el('span','','Isi Guestbox'));ending.append(guest,copyButton(true));main.after(ending);
     let pending=false;function update(){const end=main.getBoundingClientRect().bottom+scrollY-innerHeight;const n=end<=0?100:Math.round(Math.max(0,Math.min(100,scrollY/end*100)));progress.style.width=n+'%';track.setAttribute('aria-valuenow',String(n))}
     function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update()})}}
     window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);setFont(font);schedule();
@@ -197,10 +196,11 @@
     const body=document.body,header=document.querySelector('body > header'),main=document.querySelector('body > main'),footer=document.querySelector('body > footer'),title=header?.querySelector('.title h1');
     if(!body.classList.contains(route)||!header||!main||!footer||!title||body.classList.contains('ob-native')||(route==='post'&&(!nativeDate(main)||main.querySelector('input[type="password"]')))){clearEarly();return;}
     const css=getComputedStyle(document.documentElement).getPropertyValue('--observer-native-release').trim();
-    if(css!=='v023'){clearEarly();return;} // old cached CSS or failed stylesheet: native fallback.
-    let config;try{const u=new URL('config.json',src);u.search='?v=023';const earlyConfig=document[Symbol.for('observer.native.config.v023')];config=await (earlyConfig||request(u.href,16000,'json'));if(!validConfig(config)||body.classList.contains('ob-native')){clearEarly();return}}catch{clearEarly();return}
+    if(css!=='v030'){clearEarly();return;} // old cached CSS or failed stylesheet: native fallback.
+    let config;try{const u=new URL('config.json',src);u.search='?v=030';const earlyConfig=document[Symbol.for('observer.native.config.v030')];config=await (earlyConfig||request(u.href,16000,'json'));if(!validConfig(config)||body.classList.contains('ob-native')){clearEarly();return}}catch{clearEarly();return}
     // Keep a reversible record of the only standard DOM mutations, for unexpected initialization errors.
     const nativeVisibility=[...main.querySelectorAll('ul.blog-posts')].map(n=>[n,n.hidden]);
+    const originalTimes=route==='post'||route==='blog'?[...main.querySelectorAll('time[datetime]')].map(t=>[t,t.textContent]):[];
     const titleChildren=[...title.childNodes],headerChildren=[...header.childNodes],footerChildren=[...footer.childNodes],mainChildren=[...main.childNodes],afterMain=main.nextSibling;
     try{
       if(route==='home')buildHome(main,config);
@@ -209,10 +209,12 @@
       let light=!!get('light',matchMedia('(prefers-color-scheme: light)').matches);
       const toggle=iconButton(light?'moon':'sun','Ganti tema',()=>{light=!light;applyTheme();set('light',light)},'ob-theme');header.append(toggle);
       function applyTheme(){body.classList.toggle('ob-light',light);toggle.replaceChildren(icon(light?'moon':'sun'));toggle.setAttribute('aria-label',light?'Dark mode':'Light mode')}
-      if(route==='home'){const links=el('nav','ob-footer-links');links.setAttribute('aria-label','Footer');links.append(iconLink('home','Home','/'),anchor('About',PAGES[0].url));footer.prepend(links)}else if(route==='blog'){const links=el('nav','ob-footer-links');links.setAttribute('aria-label','Footer');links.append(iconLink('home','Home','/'));footer.prepend(links)}
-      body.classList.add('ob-native',route==='home'?'ob-home':route==='post'?'ob-reader':'ob-archive-page');applyTheme();clearEarly();
+      if(route==='home'){const links=el('nav','ob-footer-links');links.setAttribute('aria-label','Footer');links.append(anchor('About',PAGES[0].url));footer.prepend(links)}
+      body.classList.add('ob-native',route==='home'?'ob-home':route==='post'?'ob-reader':'ob-archive-page');applyTheme();
+      if(route==='post'||route==='blog'){for(const time of main.querySelectorAll(route==='post'?'.ob-reader-meta time[datetime]':'ul.blog-posts time[datetime]')){const label=formatDate(time.getAttribute('datetime'));if(label)time.textContent=label;}}
+      clearEarly();
     }catch{
-      clearEarly();body.classList.remove('ob-native','ob-home','ob-reader','ob-archive-page','ob-light');title.replaceChildren(...titleChildren);header.replaceChildren(...headerChildren);footer.replaceChildren(...footerChildren);main.replaceChildren(...mainChildren);for(const [n,hidden] of nativeVisibility)n.hidden=hidden;
+      clearEarly();body.classList.remove('ob-native','ob-home','ob-reader','ob-archive-page','ob-light');title.replaceChildren(...titleChildren);header.replaceChildren(...headerChildren);footer.replaceChildren(...footerChildren);main.replaceChildren(...mainChildren);for(const [n,hidden] of nativeVisibility)n.hidden=hidden;for(const [t,label] of originalTimes)t.textContent=label;
       const next=main.nextSibling;if(next!==afterMain&&next?.classList?.contains('ob-ending'))next.remove();document.querySelectorAll('.ob-shade,.ob-popup').forEach(n=>n.remove());
     }
   }

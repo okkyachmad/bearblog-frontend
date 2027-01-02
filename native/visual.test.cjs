@@ -31,7 +31,7 @@ test('full text search and max results',()=>{const rows=[{title:'Test',body:'was
 test('WIB date formatting',()=>{assert.equal(formatDate('2026-12-04'),'4 Des 2026');assert.equal(formatDate('2026-12-03T18:30:00Z'),'4 Des 2026');assert.equal(formatDate('oops'),'')});
 test('production returns before DOM read, mutation or request',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:'okkyachmad.com',pathname:'/'},document:{querySelector:()=>null},fetch:()=>{throw Error('unexpected network')}})});
 test('unapproved script origin exits before initialization',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:HOST,pathname:'/'},document:{querySelector:()=>({}),currentScript:{src:'https://evil.test/script.js'}},URL,fetch:()=>{throw Error('unexpected network')}})});
-test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v023'));assert.ok(src.includes("css!=='v023'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
+test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v030'));assert.ok(src.includes("css!=='v030'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
 
 test('hide only completely redundant native lists',()=>{
  const posts=[{url:BASE+'/a/'},{url:BASE+'/b/'}];
@@ -53,21 +53,21 @@ test('reader date requires native adjacent dated paragraph',()=>{
  assert.equal(nativeDate({querySelector:()=>({nextElementSibling:{...p,textContent:'other content'}})}),null);
 });
 test('reader visual corrections and footer route gating',()=>{
- assert.ok(css.includes('.ob-home-button{display:flex;align-items:center;justify-content:center'));
- assert.ok(css.includes('.ob-reader-meta time{font:12px'));
+ assert.ok(!src.includes('ob-home-button'));assert.ok(!src.includes("iconLink('home'"));
+ assert.ok(css.includes('.ob-reader-meta time{font:var(--ob-meta-size)'));
  assert.ok(src.includes('controls.append(size,aa)'));assert.ok(!src.includes('controls.append(aa,copyButton(false))'));
  assert.ok(src.includes("if(route==='home'){const links"));assert.ok(css.includes('justify-content:center;text-align:center'));
- assert.ok(src.includes("ending.append(iconLink('home','Home','/'),guest,copyButton(true))"));
+ assert.ok(src.includes("ending.append(guest,copyButton(true))"));assert.ok(src.includes("links.append(anchor('About',PAGES[0].url))"));
 });
 test('early paint directive is sandbox scoped and fails open',()=>{
  const head=fs.readFileSync(__dirname+'/dev/head-directive.html','utf8');
  assert.ok(head.includes("location.hostname !== host"));assert.ok(head.includes('data-ob-prepaint'));
  assert.ok(head.includes('7500'));assert.ok(!/visibility\s*:\s*hidden|opacity\s*:\s*0|display\s*:\s*none/.test(head));
- assert.ok(head.includes('observer-native-light'));assert.ok(src.includes('applyTheme();clearEarly()'));
+ assert.ok(head.includes('observer-native-light'));assert.ok(/applyTheme\(\);[\s\S]{0,400}clearEarly\(\)/.test(src));
  const script=head.match(/<script>([\s\S]*?)<\/script>/)[1];
  let attr=null,timer;
  const t={setAttribute:(k,v)=>attr=v,removeAttribute:()=>attr=null};
- const ctx={location:{protocol:'https:',hostname:HOST,pathname:'/',origin:BASE,href:BASE+'/',search:''},document:{documentElement:t,querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?{}:null},URL,matchMedia:()=>({matches:false}),localStorage:{getItem:()=> 'true'},setTimeout:(fn,ms)=>{if(ms===7500)timer=fn},clearTimeout:()=>{},AbortController,fetch:(url,opt)=>{assert.ok(url.endsWith('config.json?v=023'));assert.equal(opt.credentials,'omit');return Promise.resolve({ok:false,headers:new Map()})}};
+ const ctx={location:{protocol:'https:',hostname:HOST,pathname:'/',origin:BASE,href:BASE+'/',search:''},document:{documentElement:t,querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?{}:null},URL,matchMedia:()=>({matches:false}),localStorage:{getItem:()=> 'true'},setTimeout:(fn,ms)=>{if(ms===7500)timer=fn},clearTimeout:()=>{},AbortController,fetch:(url,opt)=>{assert.ok(url.endsWith('config.json?v=030'));assert.equal(opt.credentials,'omit');return Promise.resolve({ok:false,headers:new Map()})}};
  vm.runInNewContext(script,ctx);assert.equal(attr,'light');timer();assert.equal(attr,null);
  vm.runInNewContext(script,{...ctx,location:{...ctx.location,hostname:'okkyachmad.com'}});assert.equal(attr,null);
 });
@@ -76,5 +76,22 @@ test('first paint rules are temporary, scope home truncation only, and retain re
  assert.ok(css.includes('html[data-ob-prepaint] body.home:not(.ob-native)>main ul.blog-posts>li:nth-child(n+5){display:none}'));
  assert.ok(css.includes('html[data-ob-prepaint] body.post:not(.ob-native)>main>h1:first-of-type+p:has(>time[datetime])'));
  assert.ok(!/body[^{}]*\{[^{}]*(?:visibility\s*:\s*hidden|opacity\s*:\s*0\b)/.test(css));
- assert.ok(src.includes("const earlyConfig=document[Symbol.for('observer.native.config.v023')]"));
+ assert.ok(src.includes("const earlyConfig=document[Symbol.for('observer.native.config.v030')]"));
+});
+
+test('Spacious Essentials type scale and first paint match, no font requests',()=>{
+ assert.ok(css.includes('--ob-width:720px'));assert.ok(css.includes('--ob-reader-default:18px'));assert.ok(css.includes('--ob-meta-size:14px'));assert.ok(css.includes('--ob-font:system-ui'));
+ assert.ok(css.includes('font-size:var(--ob-reading-size,var(--ob-reader-default));line-height:1.7'));
+ assert.ok(css.includes('font-size:var(--ob-prepaint-reading-size,var(--ob-reader-default));line-height:1.7'));
+ assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
+ assert.ok(css.includes('@media(max-width:480px)'));assert.ok(css.includes('grid-template-columns:minmax(0,1fr)'));
+ assert.ok(!/@font-face|@import/.test(css));assert.ok(!src.includes("'↗'"));
+ const head=fs.readFileSync(__dirname+'/dev/head-directive.html','utf8');
+ assert.ok(head.includes('max-width:720px'));assert.ok(head.includes('var(--ob-prepaint-reading-size,18px);line-height:1.7'));
+ assert.ok(head.includes('observer.css?v=030'));assert.ok(head.includes('observer.js?v=030'));
+});
+test('reader font migration retains non-default old preferences, rollback key stays intact',()=>{
+ const {readerFont}=require('./dev/observer.js');
+ for(const [old,cur,want] of [[undefined,undefined,18],[16,null,18],[20,null,20],[16,16,16],[20,19,19],[99,null,22],[12,null,13],['bad',null,18]])assert.equal(readerFont(old,cur),want);
+ assert.ok(src.includes("set('font-v030',font)"));assert.ok(!src.includes("set('font',font)"));
 });
