@@ -2,17 +2,24 @@ const { test }=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const {publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,matches,redundantLinks}=require('./dev/observer.js');
+const {publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,routeFor,nativeDate,matches,redundantLinks}=require('./dev/observer.js');
 const config=require('./dev/config.json');
 const HOST='okkyachmadlainnya.bearblog.dev',BASE='https://'+HOST;
 const src=fs.readFileSync(__dirname+'/dev/observer.js','utf8');
 const css=fs.readFileSync(__dirname+'/dev/observer.css','utf8');
-test('locked three sandbox routes, all other hosts and routes denied',()=>{
- for(const pathname of ['/','/blog/','/fediverse-ternyata-keren/'])assert.ok(allowed({hostname:HOST,protocol:'https:',pathname},true));
- for(const pathname of ['/private/','/about/','/guestbook/','/other/'])assert.ok(!allowed({hostname:HOST,protocol:'https:',pathname},true));
+test('sandbox home/archive and only verified public native articles',()=>{
+ const loc=pathname=>({hostname:HOST,protocol:'https:',pathname});
+ for(const pathname of ['/','/blog/'])assert.ok(allowed(loc(pathname),true));
+ for(const pathname of ['/fediverse-ternyata-keren/','/tips-pulang-pergi-bandung-jakarta-pake-whoosh/','/new-public-post/']){
+   assert.equal(routeFor(loc(pathname),true,'article',BASE+pathname),'post');
+   assert.ok(!allowed(loc(pathname),true,'website',BASE+pathname));
+   assert.ok(!allowed(loc(pathname),true,'article','https://okkyachmad.com'+pathname));
+ }
+ for(const pathname of ['/private/','/secret-room/','/about/','/guestbook/','/watchlist/','/admin/','/nested/post/','/%70rivate/'])assert.ok(!allowed(loc(pathname),true,'article',BASE+pathname));
+ assert.ok(!allowed({...loc('/some-post/'),search:'?token=secret'},true,'article',BASE+'/some-post/'));
  assert.ok(!allowed({hostname:'okkyachmad.com',protocol:'https:',pathname:'/'},true));
  assert.ok(!allowed({hostname:HOST,protocol:'http:',pathname:'/'},true));
- assert.ok(!allowed({hostname:HOST,protocol:'https:',pathname:'/'},false));
+ assert.ok(!allowed(loc('/'),false));
 });
 test('config validates exact release and kill switch',()=>{assert.ok(validConfig(config));for(const c of [{...config,enabled:false},{...config,release:'0.1'},{...config,hostname:'okkyachmad.com'},{}])assert.ok(!validConfig(c))});
 test('public links are same origin, deny private and unsafe links',()=>{
@@ -24,7 +31,7 @@ test('full text search and max results',()=>{const rows=[{title:'Test',body:'was
 test('WIB date formatting',()=>{assert.equal(formatDate('2026-12-04'),'4 Des 2026');assert.equal(formatDate('2026-12-03T18:30:00Z'),'4 Des 2026');assert.equal(formatDate('oops'),'')});
 test('production returns before DOM read, mutation or request',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:'okkyachmad.com',pathname:'/'},document:{querySelector:()=>null},fetch:()=>{throw Error('unexpected network')}})});
 test('unapproved script origin exits before initialization',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:HOST,pathname:'/'},document:{querySelector:()=>({}),currentScript:{src:'https://evil.test/script.js'}},URL,fetch:()=>{throw Error('unexpected network')}})});
-test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v021'));assert.ok(src.includes("css!=='v021'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
+test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v022'));assert.ok(src.includes("css!=='v022'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
 
 test('hide only completely redundant native lists',()=>{
  const posts=[{url:BASE+'/a/'},{url:BASE+'/b/'}];
@@ -37,4 +44,30 @@ test('sandbox watchlist and guestbook links, lazy guestbook and submission guard
  assert.ok(src.includes('embed_script/9/script.js'));assert.ok(src.includes('type="submit" disabled'));
  assert.ok(src.includes("form.submit=()=>{}"));assert.ok(src.includes('e.preventDefault();e.stopImmediatePropagation()'));
  assert.ok(src.includes("if(guestSection)return guestSection"));
+});
+
+test('reader date requires native adjacent dated paragraph',()=>{
+ const time={textContent:'29 May, 2024'},p={matches:()=>true,querySelector:()=>time,textContent:time.textContent};
+ const main={querySelector:()=>({nextElementSibling:p})};
+ assert.equal(nativeDate(main),p);assert.equal(nativeDate({querySelector:()=>({})}),null);
+ assert.equal(nativeDate({querySelector:()=>({nextElementSibling:{...p,textContent:'other content'}})}),null);
+});
+test('reader visual corrections and footer route gating',()=>{
+ assert.ok(css.includes('.ob-home-button{display:flex;align-items:center;justify-content:center'));
+ assert.ok(css.includes('.ob-reader-meta time{font:12px'));
+ assert.ok(src.includes('controls.append(size,aa)'));assert.ok(!src.includes('controls.append(aa,copyButton(false))'));
+ assert.ok(src.includes("if(route==='home'){const links"));assert.ok(css.includes('justify-content:center;text-align:center'));
+ assert.ok(src.includes("ending.append(iconLink('home','Home','/'),guest,copyButton(true))"));
+});
+test('early paint directive is sandbox scoped and fails open',()=>{
+ const head=fs.readFileSync(__dirname+'/dev/head-directive.html','utf8');
+ assert.ok(head.includes("location.hostname !== host"));assert.ok(head.includes('data-ob-prepaint'));
+ assert.ok(head.includes('7500'));assert.ok(!/visibility\s*:\s*hidden|opacity\s*:\s*0|display\s*:\s*none/.test(head));
+ assert.ok(head.includes('observer-native-light'));assert.ok(src.includes('applyTheme();clearEarly()'));
+ const script=head.match(/<script>([\s\S]*?)<\/script>/)[1];
+ let attr=null,timer;
+ const t={setAttribute:(k,v)=>attr=v,removeAttribute:()=>attr=null};
+ const ctx={location:{protocol:'https:',hostname:HOST,pathname:'/',origin:BASE,href:BASE+'/',search:''},document:{documentElement:t,querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?{}:null},URL,matchMedia:()=>({matches:false}),localStorage:{getItem:()=> 'true'},setTimeout:fn=>{timer=fn}};
+ vm.runInNewContext(script,ctx);assert.equal(attr,'light');timer();assert.equal(attr,null);
+ vm.runInNewContext(script,{...ctx,location:{...ctx.location,hostname:'okkyachmad.com'}});assert.equal(attr,null);
 });

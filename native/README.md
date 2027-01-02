@@ -16,3 +16,11 @@ No new Bear Blog settings required. The query was retained as a stable developme
 - Performance: no framework; ~32 KB uncompressed CSS/JS/config, ~11 KB gzip CSS/JS. Data payload sizes vary; timeout and size limits applied. Native fallback remains if fetch unavailable.
 
 Do not apply these development assets to production. Separate approval required after UAT.
+
+
+## v0.2.2 — Hotfix Batch 02 (sandbox)
+- Reader recognizes same-origin public native article pages using the sandbox host marker, canonical URL, og:type=article, body.post, a title and an adjacent dated paragraph. Private/reserved paths, noindex pages and password forms are excluded; unknown structures fall back. No API or crawling.
+- Home icon centered; reader date 12px; font controls inline with Aa; one Share at article end; Reader footer retains only the native Bear attribution. About is enhanced homepage only.
+- First paint: copy the complete contents of native/dev/head-directive.html into the sandbox Head directive, replacing only the existing Observer CSS/JS references (keep unrelated directives). CSS/JS URLs are unchanged. This optional inline bootstrap sets the saved or system palette and initial geometry before deferred JS; it never hides content. It clears on activation/failure, or after 7.5 seconds if JS is unavailable. Config remains a fail-closed enhancement gate. A disabled/unavailable config restores native appearance (may cause one transition); early palette is temporary, not a replacement for the kill switch.
+- Existing links alone still support the reader fixes after CDN cache refresh; first-paint improvement requires the one-time head update. Rollback: remove the inline bootstrap and restore the previous references, or disable config; production must not be touched.
+- Live cold/warm cache, slow connection and mobile visual parity require separate browser UAT after the head directive is installed.
