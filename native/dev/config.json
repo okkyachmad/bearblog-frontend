@@ -1,6 +1,6 @@
 {
   "version": "native-connect-01",
-  "release": "0.2.0",
+  "release": "0.2.1",
   "environment": "sandbox",
   "hostname": "okkyachmadlainnya.bearblog.dev",
   "enabled": true,

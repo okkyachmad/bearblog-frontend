@@ -2,7 +2,7 @@ const { test }=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const {publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,matches}=require('./dev/observer.js');
+const {publicURL,publicWatchlist,parseCSV,formatDate,validConfig,allowed,matches,redundantLinks}=require('./dev/observer.js');
 const config=require('./dev/config.json');
 const HOST='okkyachmadlainnya.bearblog.dev',BASE='https://'+HOST;
 const src=fs.readFileSync(__dirname+'/dev/observer.js','utf8');
@@ -24,4 +24,17 @@ test('full text search and max results',()=>{const rows=[{title:'Test',body:'was
 test('WIB date formatting',()=>{assert.equal(formatDate('2026-12-04'),'4 Des 2026');assert.equal(formatDate('2026-12-03T18:30:00Z'),'4 Des 2026');assert.equal(formatDate('oops'),'')});
 test('production returns before DOM read, mutation or request',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:'okkyachmad.com',pathname:'/'},document:{querySelector:()=>null},fetch:()=>{throw Error('unexpected network')}})});
 test('unapproved script origin exits before initialization',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:HOST,pathname:'/'},document:{querySelector:()=>({}),currentScript:{src:'https://evil.test/script.js'}},URL,fetch:()=>{throw Error('unexpected network')}})});
-test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v020'));assert.ok(src.includes("css!=='v020'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
+test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v021'));assert.ok(src.includes("css!=='v021'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
+
+test('hide only completely redundant native lists',()=>{
+ const posts=[{url:BASE+'/a/'},{url:BASE+'/b/'}];
+ assert.ok(redundantLinks(['/a/','/b/'],posts,BASE));
+ for(const links of [[],['/a/','/private/'],['/a/','/unlisted/'],['/a/','https://okkyachmad.com/a/']])assert.ok(!redundantLinks(links,posts,BASE));
+});
+test('sandbox watchlist and guestbook links, lazy guestbook and submission guard',()=>{
+ assert.ok(src.includes("url:'/#watchlist'"));assert.ok(src.includes("url:'/#guestbook'"));
+ assert.ok(!src.includes("PUBLIC+'/watchlist/'"));assert.ok(src.includes('guestbook/9/submit'));
+ assert.ok(src.includes('embed_script/9/script.js'));assert.ok(src.includes('type="submit" disabled'));
+ assert.ok(src.includes("form.submit=()=>{}"));assert.ok(src.includes('e.preventDefault();e.stopImmediatePropagation()'));
+ assert.ok(src.includes("if(guestSection)return guestSection"));
+});

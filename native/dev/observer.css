@@ -1,5 +1,5 @@
-/* Observer Native 0.2.0 — locked Quiet Essentials; no styling without JS gate. */
-html:has(meta[name="okkyachmadlainnya"]) { --observer-native-css: native-connect-01; --observer-native-release: v020; }
+/* Observer Native 0.2.1 — locked Quiet Essentials; no styling without JS gate. */
+html:has(meta[name="okkyachmadlainnya"]) { --observer-native-css: native-connect-01; --observer-native-release: v021; }
 body.ob-native {
   --ob-bg:#151515;--ob-fg:#deddd7;--ob-muted:#a6a49d;--ob-card:#1c1c1b;--ob-line:#30302d;--ob-accent:#cbb16b;
   --background-color:var(--ob-bg);--text-color:var(--ob-fg);--heading-color:var(--ob-fg);--link-color:var(--ob-accent);--visited-color:var(--ob-accent);--code-background-color:var(--ob-card);--code-color:var(--ob-fg);--blockquote-color:var(--ob-muted);
@@ -110,3 +110,16 @@ html:has(body.ob-native.ob-light){background:#f8f7f2}
 .ob-native .ob-aa button{border:1px solid var(--ob-line);border-radius:6px;padding:4px 10px;min-height:36px;color:var(--ob-accent)}
 @media(max-width:340px){.ob-native .ob-tabs{gap:8px}.ob-native .ob-ending{gap:5px}.ob-native .ob-tabs .ob-search{min-width:36px}}
 @media(prefers-reduced-motion:reduce){.ob-native *{scroll-behavior:auto}}
+
+/* Hotfix: compact embedded guestbook, only in the sandbox enhanced home. */
+.ob-native .ob-guestbook{font-size:13px;line-height:1.5}
+.ob-native .ob-guestbook .guestbooks___input-container{margin:0 0 6px}
+.ob-native .ob-guestbook input,.ob-native .ob-guestbook textarea{display:block;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--ob-line);border-radius:8px;background:var(--ob-card);color:var(--ob-fg);font:16px/1.4 Arial,sans-serif}
+.ob-native .ob-guestbook textarea{resize:vertical}
+.ob-native .ob-guestbook input:focus-visible,.ob-native .ob-guestbook textarea:focus-visible{outline:1px solid var(--ob-accent)}
+.ob-native .ob-guestbook button[type="submit"]{border:1px solid var(--ob-line);border-radius:8px;padding:8px 12px;color:var(--ob-muted);font-size:12px}
+.ob-native .ob-guestbook button[disabled]{opacity:.65;cursor:not-allowed}
+.ob-native .ob-guestbook #guestbooks___guestbook-made-with{text-align:right;margin-top:6px;color:var(--ob-muted)}
+.ob-native .ob-guestbook hr{margin:12px 0;border:0;border-top:1px solid var(--ob-line)}
+.ob-native .ob-guestbook h3{font-size:15px;margin:8px 0}
+.ob-native .ob-guestbook #guestbooks___guestbook-messages-container{overflow-wrap:anywhere}
