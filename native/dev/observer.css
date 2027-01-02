@@ -1,0 +1,14 @@
+/* Observer Native Connection Test — sandbox-only marker, no layout replacement. */
+html:has(meta[name="okkyachmadlainnya"]) {
+  --observer-native-css: native-connect-01;
+}
+html:has(meta[name="okkyachmadlainnya"]) #observer-native-check {
+  border: 1px solid #9d8548;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 12px 0;
+  font: 12px/1.5 system-ui, sans-serif;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
