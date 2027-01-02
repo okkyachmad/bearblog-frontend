@@ -1,5 +1,5 @@
-/* Observer Native 0.2.2 — locked Quiet Essentials; no styling without JS gate. */
-html:has(meta[name="okkyachmadlainnya"]) { --observer-native-css: native-connect-01; --observer-native-release: v022; }
+/* Observer Native 0.2.3 — locked Quiet Essentials; no styling without JS gate. */
+html:has(meta[name="okkyachmadlainnya"]) { --observer-native-css: native-connect-01; --observer-native-release: v023; }
 body.ob-native {
   --ob-bg:#151515;--ob-fg:#deddd7;--ob-muted:#a6a49d;--ob-card:#1c1c1b;--ob-line:#30302d;--ob-accent:#cbb16b;
   --background-color:var(--ob-bg);--text-color:var(--ob-fg);--heading-color:var(--ob-fg);--link-color:var(--ob-accent);--visited-color:var(--ob-accent);--code-background-color:var(--ob-card);--code-color:var(--ob-fg);--blockquote-color:var(--ob-muted);
@@ -123,3 +123,30 @@ html:has(body.ob-native.ob-light){background:#f8f7f2}
 .ob-native .ob-guestbook hr{margin:12px 0;border:0;border-top:1px solid var(--ob-line)}
 .ob-native .ob-guestbook h3{font-size:15px;margin:8px 0}
 .ob-native .ob-guestbook #guestbooks___guestbook-messages-container{overflow-wrap:anywhere}
+
+/* First paint: use the already-installed, host-scoped head bootstrap.
+   The native content remains usable; no page-wide hiding or overlay.
+   Only the temporary home list preview is limited to the first four rows.
+   On success or failure the JS clears data-ob-prepaint; the existing head
+   watchdog also clears it if JS is unavailable. */
+html[data-ob-prepaint] body:not(.ob-native){--ob-early-card:#1c1c1b;--ob-early-line:#30302d}
+html[data-ob-prepaint="light"] body:not(.ob-native){--ob-early-card:#fcfbf7;--ob-early-line:#e5e2d9}
+html[data-ob-prepaint] body:not(.ob-native)>header{position:sticky;top:0;z-index:3;background:var(--ob-early-bg)}
+html[data-ob-prepaint] body:not(.ob-native)>header .title{color:var(--ob-early-fg);margin:0}
+html[data-ob-prepaint] body:not(.ob-native)>header nav{margin-left:auto;font:12px/1.5 Arial,sans-serif}
+html[data-ob-prepaint] body:not(.ob-native)>header nav p{margin:0}
+html[data-ob-prepaint] body:not(.ob-native)>main ul.blog-posts{list-style:none;padding:0;margin:8px 0}
+html[data-ob-prepaint] body:not(.ob-native)>main ul.blog-posts>li{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;padding:8px;border:1px solid var(--ob-early-line);background:var(--ob-early-card);border-radius:10px;margin:0 0 4px}
+html[data-ob-prepaint] body:not(.ob-native)>main ul.blog-posts>li>a{font:14px/1.4 Arial,sans-serif;color:var(--ob-early-fg);min-width:0;overflow-wrap:anywhere}
+html[data-ob-prepaint] body:not(.ob-native)>main ul.blog-posts>li>span{flex:0 0 auto}
+html[data-ob-prepaint] body:not(.ob-native)>main ul.blog-posts time{font:10px/1.4 Arial,sans-serif;color:var(--ob-early-muted)}
+/* Reserve roughly the profile and tabs height, but not for a home without a native list. */
+html[data-ob-prepaint] body.home:not(.ob-native):has(>main ul.blog-posts)>main{padding-top:108px}
+html[data-ob-prepaint] body.home:not(.ob-native)>main ul.blog-posts>li{display:flex;flex-direction:column;align-items:stretch;gap:3px}
+html[data-ob-prepaint] body.home:not(.ob-native)>main ul.blog-posts>li:nth-child(n+5){display:none}
+html[data-ob-prepaint] body.home:not(.ob-native)>footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;box-sizing:border-box;width:min(100%,520px);height:calc(28px + env(safe-area-inset-bottom,0px));padding:0 20px env(safe-area-inset-bottom,0px);margin:0;display:flex;align-items:center;justify-content:flex-end;background:var(--ob-early-bg);border-top:1px solid var(--ob-early-line);font:10px/1.2 Arial,sans-serif;color:var(--ob-early-muted)}
+html[data-ob-prepaint] body.post:not(.ob-native)>main>h1:first-of-type+p:has(>time[datetime]){display:flex;align-items:center;min-height:44px;border-bottom:1px solid var(--ob-early-line);margin:0 0 10px}
+html[data-ob-prepaint] body.post:not(.ob-native)>main h2,html[data-ob-prepaint] body.post:not(.ob-native)>main h3,html[data-ob-prepaint] body.post:not(.ob-native)>main h4{line-height:1.35;margin:1.5em 0 .6em}
+html[data-ob-prepaint] body.post:not(.ob-native)>main ul,html[data-ob-prepaint] body.post:not(.ob-native)>main ol{padding-inline-start:1.5em;margin:0 0 1em}
+html[data-ob-prepaint] body.post:not(.ob-native)>main li{margin:.3em 0}
+@media(max-width:400px){html[data-ob-prepaint] body.home:not(.ob-native):has(>main ul.blog-posts)>main{padding-top:132px}}

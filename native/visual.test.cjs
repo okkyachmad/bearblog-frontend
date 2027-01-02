@@ -31,7 +31,7 @@ test('full text search and max results',()=>{const rows=[{title:'Test',body:'was
 test('WIB date formatting',()=>{assert.equal(formatDate('2026-12-04'),'4 Des 2026');assert.equal(formatDate('2026-12-03T18:30:00Z'),'4 Des 2026');assert.equal(formatDate('oops'),'')});
 test('production returns before DOM read, mutation or request',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:'okkyachmad.com',pathname:'/'},document:{querySelector:()=>null},fetch:()=>{throw Error('unexpected network')}})});
 test('unapproved script origin exits before initialization',()=>{vm.runInNewContext(src,{location:{protocol:'https:',hostname:HOST,pathname:'/'},document:{querySelector:()=>({}),currentScript:{src:'https://evil.test/script.js'}},URL,fetch:()=>{throw Error('unexpected network')}})});
-test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v022'));assert.ok(src.includes("css!=='v022'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
+test('CSS and JS version lock and all visible CSS rules gated',()=>{assert.ok(css.includes('--observer-native-release: v023'));assert.ok(src.includes("css!=='v023'"));assert.ok(css.includes('body.ob-native'));assert.ok(!css.includes('@import'));assert.ok(!src.includes('eval('));assert.ok(!src.includes('document.write'))});
 
 test('hide only completely redundant native lists',()=>{
  const posts=[{url:BASE+'/a/'},{url:BASE+'/b/'}];
@@ -67,7 +67,14 @@ test('early paint directive is sandbox scoped and fails open',()=>{
  const script=head.match(/<script>([\s\S]*?)<\/script>/)[1];
  let attr=null,timer;
  const t={setAttribute:(k,v)=>attr=v,removeAttribute:()=>attr=null};
- const ctx={location:{protocol:'https:',hostname:HOST,pathname:'/',origin:BASE,href:BASE+'/',search:''},document:{documentElement:t,querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?{}:null},URL,matchMedia:()=>({matches:false}),localStorage:{getItem:()=> 'true'},setTimeout:fn=>{timer=fn}};
+ const ctx={location:{protocol:'https:',hostname:HOST,pathname:'/',origin:BASE,href:BASE+'/',search:''},document:{documentElement:t,querySelector:s=>s==='meta[name="okkyachmadlainnya"]'?{}:null},URL,matchMedia:()=>({matches:false}),localStorage:{getItem:()=> 'true'},setTimeout:(fn,ms)=>{if(ms===7500)timer=fn},clearTimeout:()=>{},AbortController,fetch:(url,opt)=>{assert.ok(url.endsWith('config.json?v=023'));assert.equal(opt.credentials,'omit');return Promise.resolve({ok:false,headers:new Map()})}};
  vm.runInNewContext(script,ctx);assert.equal(attr,'light');timer();assert.equal(attr,null);
  vm.runInNewContext(script,{...ctx,location:{...ctx.location,hostname:'okkyachmad.com'}});assert.equal(attr,null);
+});
+
+test('first paint rules are temporary, scope home truncation only, and retain readable article',()=>{
+ assert.ok(css.includes('html[data-ob-prepaint] body.home:not(.ob-native)>main ul.blog-posts>li:nth-child(n+5){display:none}'));
+ assert.ok(css.includes('html[data-ob-prepaint] body.post:not(.ob-native)>main>h1:first-of-type+p:has(>time[datetime])'));
+ assert.ok(!/body[^{}]*\{[^{}]*(?:visibility\s*:\s*hidden|opacity\s*:\s*0\b)/.test(css));
+ assert.ok(src.includes("const earlyConfig=document[Symbol.for('observer.native.config.v023')]"));
 });

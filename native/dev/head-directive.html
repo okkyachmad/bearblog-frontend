@@ -19,6 +19,16 @@
     const root = document.documentElement;
     root.setAttribute('data-ob-prepaint', light ? 'light' : 'dark');
     setTimeout(() => root.removeAttribute('data-ob-prepaint'), 7500);
+    // Start the same public config request while the browser parses the page.
+    // The deferred asset consumes this promise; never fetch content or credentials.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    document[Symbol.for('observer.native.config.v023')] = fetch('https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=023', {credentials:'omit', mode:'cors', signal:controller.signal})
+      .then(async r => {
+        if (!r.ok || +r.headers.get('content-length') > 16000) return null;
+        const raw = await r.text();
+        return raw.length <= 16000 ? JSON.parse(raw) : null;
+      }).catch(() => null).finally(() => clearTimeout(timeout));
   } catch {}
 })();
 </script>

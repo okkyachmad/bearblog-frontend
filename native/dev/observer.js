@@ -1,7 +1,7 @@
-/* Observer Native v0.2.2 — progressive enhancement of Bear Blog, sandbox only. */
+/* Observer Native v0.2.3 — progressive enhancement of Bear Blog, sandbox only. */
 (() => {
   'use strict';
-  const HOST='okkyachmadlainnya.bearblog.dev', RELEASE='0.2.2';
+  const HOST='okkyachmadlainnya.bearblog.dev', RELEASE='0.2.3';
   const ROUTES=new Map([['/','home'],['/blog/','blog']]);
   const PUBLIC='https://okkyachmad.com';
   const PAGES=[{title:'About',url:PUBLIC+'/about/'},{title:'Watchlist',url:'/#watchlist'},{title:'Guestbook',url:'/#guestbook'}];
@@ -132,6 +132,7 @@
     const tabs=el('nav','ob-tabs');tabs.setAttribute('aria-label','Rooms');const panel=el('section','ob-panel');panel.id='ob-panel';
     let token=0,guestSection=null;const entries=new Map();
     const nativeLists=[...main.querySelectorAll('ul.blog-posts')].filter(n=>!n.hidden);
+    const initialArchive=readArchive(document);
     function hideRedundant(posts){
       for(const list of nativeLists){
         const links=[...list.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'));
@@ -162,7 +163,7 @@
     function active(id){for(const [key,b] of entries)b.setAttribute('aria-pressed',String(key===id))}
     function loading(text){const p=el('p','ob-muted',text);p.setAttribute('role','status');panel.append(p)}
     async function show(id){const ticket=++token;active(id);panel.replaceChildren();panel.hidden=id==='guestbook';if(guestSection)guestSection.hidden=id!=='guestbook';
-      if(id==='blog'){loading('Memuat tulisan…');try{const native=readArchive(document),posts=native.length?native:await archivePosts();if(ticket!==token)return;panel.replaceChildren();for(const p of posts.slice(0,4))panel.append(card(p));if(posts.length)hideRedundant(posts);else {restoreLists();loading('Belum ada tulisan.')}}catch{if(ticket!==token)return;panel.replaceChildren();restoreLists();loading('Daftar tulisan belum tersedia.')}panel.append(anchor('Lihat semua tulisan →','/blog/','ob-archive'));}
+      if(id==='blog'){loading('Memuat tulisan…');try{const posts=initialArchive.length?initialArchive:await archivePosts();if(ticket!==token)return;panel.replaceChildren();for(const p of posts.slice(0,4))panel.append(card(p));if(posts.length)hideRedundant(posts);else {restoreLists();loading('Belum ada tulisan.')}}catch{if(ticket!==token)return;panel.replaceChildren();restoreLists();loading('Daftar tulisan belum tersedia.')}panel.append(anchor('Lihat semua tulisan →','/blog/','ob-archive'));}
       if(id==='pages')panel.append(pageCard('Watchlist',PAGES[1].url,'film'));
       if(id==='guestbook')guestbook().hidden=false;
       if(id==='now'){loading('Memuat status…');try{const n=await(nowPromise??=request(asset('../../data/now.json'),16000,'json').catch(e=>{nowPromise=null;throw e}));if(ticket!==token)return;if(!Array.isArray(n.items)||!n.items.length||n.items.some(x=>typeof x!=='string'||x.length>240))throw Error('Invalid status');panel.replaceChildren();const head=el('div','ob-status-head');head.append(el('span','','Status'),el('span','',formatDate(n.updated)+(typeof n.time==='string'?' · '+n.time+' WIB':'')));panel.append(head);for(const item of n.items.slice(0,8)){const c=el('div','ob-status-card');c.append(el('p','',item));panel.append(c)}}catch{if(ticket===token){panel.replaceChildren();loading('Status belum tersedia.')}}}
@@ -174,7 +175,7 @@
     // Native homepage content is retained after the enhanced panel, even if it has text.
     main.prepend(profile,tabs,panel);searchUI(trigger,tabs);window.addEventListener('hashchange',()=>void show(current()));
     // Deep links may open directly in a room; keep unrelated native content intact.
-    if(current()!=='blog'){const posts=readArchive(document);if(posts.length)hideRedundant(posts)}
+    if(current()!=='blog'&&initialArchive.length)hideRedundant(initialArchive);
     void show(current());
   }
   function buildReader(main,header){
@@ -196,8 +197,8 @@
     const body=document.body,header=document.querySelector('body > header'),main=document.querySelector('body > main'),footer=document.querySelector('body > footer'),title=header?.querySelector('.title h1');
     if(!body.classList.contains(route)||!header||!main||!footer||!title||body.classList.contains('ob-native')||(route==='post'&&(!nativeDate(main)||main.querySelector('input[type="password"]')))){clearEarly();return;}
     const css=getComputedStyle(document.documentElement).getPropertyValue('--observer-native-release').trim();
-    if(css!=='v022'){clearEarly();return;} // old cached CSS or failed stylesheet: native fallback.
-    let config;try{const u=new URL('config.json',src);u.search='?v=022';config=await request(u.href,16000,'json');if(!validConfig(config)||body.classList.contains('ob-native')){clearEarly();return}}catch{clearEarly();return}
+    if(css!=='v023'){clearEarly();return;} // old cached CSS or failed stylesheet: native fallback.
+    let config;try{const u=new URL('config.json',src);u.search='?v=023';const earlyConfig=document[Symbol.for('observer.native.config.v023')];config=await (earlyConfig||request(u.href,16000,'json'));if(!validConfig(config)||body.classList.contains('ob-native')){clearEarly();return}}catch{clearEarly();return}
     // Keep a reversible record of the only standard DOM mutations, for unexpected initialization errors.
     const nativeVisibility=[...main.querySelectorAll('ul.blog-posts')].map(n=>[n,n.hidden]);
     const titleChildren=[...title.childNodes],headerChildren=[...header.childNodes],footerChildren=[...footer.childNodes],mainChildren=[...main.childNodes],afterMain=main.nextSibling;
