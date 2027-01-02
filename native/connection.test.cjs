@@ -1,42 +1,24 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname,'dev/observer.js'),'utf8');
-const config = require('./dev/config.json');
+// Connection regression for current native release; historical 9/9 live diagnostic is archived.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const config=require('./dev/config.json');
+const source=fs.readFileSync(__dirname+'/dev/observer.js','utf8');
 const host='okkyachmadlainnya.bearblog.dev';
-const src='https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.js?v=native-connect-01';
-async function run(options={}) {
-  const o={hostname:host, pathname:'/', className:'home', meta:true, css:true, response:config, src, ...options};
-  let badge=null, calls=0;
-  const main={after(el){badge=el}};
-  const document={
-    currentScript:{src:o.src}, readyState:'complete', documentElement:{},
-    body:{classList:{contains:c=>c===o.className}},
-    querySelector:s=>s.startsWith('meta')?(o.meta?{}:null):main,
-    getElementById:()=>badge,
-    createElement:()=>({setAttribute(){}})
-  };
-  const context={location:{protocol:'https:',hostname:o.hostname,pathname:o.pathname},document,URL,AbortController,
-    setTimeout,clearTimeout,getComputedStyle:()=>({getPropertyValue:()=>o.css?'native-connect-01':''}),
-    fetch:async (url,options)=>{calls++;assert.equal(url.href,src.replace('observer.js','config.json'));assert.equal(options.credentials,'omit');assert.equal(options.mode,'cors');return {ok:!o.httpFail,json:async()=>o.response}}
-  };
-  vm.runInNewContext(source, context);
-  await new Promise(resolve=>setImmediate(resolve));
-  return {text:badge?.textContent,calls};
+async function simulate(o={}){
+ const opt={hostname:host,pathname:'/',meta:true,css:'v020',bodyClass:'home',config, ...o};
+ let calls=0,mutations=0;
+ const attrs={classList:{contains:x=>x===opt.bodyClass,add:()=>mutations++}};
+ const header={querySelector:()=>({})},main={},footer={};
+ const document={currentScript:{src:'https://okkyachmad.github.io/bearblog-frontend/native/dev/observer.js?v=native-connect-01'},readyState:'complete',documentElement:{},body:attrs,
+ querySelector:s=>s.startsWith('meta')?(opt.meta?{}:null):({'body > header':header,'body > main':main,'body > footer':footer}[s]),
+ createElement:()=>{mutations++;throw Error('unexpected activation')}};
+ vm.runInNewContext(source,{location:{protocol:'https:',hostname:opt.hostname,pathname:opt.pathname,origin:'https://'+opt.hostname},document,URL,AbortController,setTimeout,clearTimeout,
+ getComputedStyle:()=>({getPropertyValue:()=>opt.css}),
+ fetch:async (u,opts)=>{calls++;assert.equal(u,'https://okkyachmad.github.io/bearblog-frontend/native/dev/config.json?v=020');assert.equal(opts.credentials,'omit');if(opt.fail)throw Error('offline');return {ok:true,headers:new Map(),text:async()=>JSON.stringify(opt.config)}}});
+ await new Promise(r=>setImmediate(r));return {calls,mutations};
 }
-for(const [name,opts,expected] of [
- ['home',{},'CSS PASS · JS PASS · JSON PASS'],
- ['blog',{pathname:'/blog/',className:'blog'},'CSS PASS · JS PASS · JSON PASS'],
- ['post',{pathname:'/fediverse-ternyata-keren/',className:'post'},'CSS PASS · JS PASS · JSON PASS'],
- ['missing CSS',{css:false},'CSS FAIL · JS PASS · JSON PASS'],
- ['invalid JSON',{response:{}},'CSS PASS · JS PASS · JSON FAIL'],
- ['HTTP fail',{httpFail:true},'CSS PASS · JS PASS · JSON FAIL'],
- ['disabled',{response:{...config,enabled:false}},'CSS PASS · JS PASS · JSON FAIL'],
- ['production blocked',{hostname:'okkyachmad.com'},null],
- ['unknown route blocked',{pathname:'/private/',className:'post'},null],
- ['missing sandbox meta blocked',{meta:false},null],
- ['unexpected body class blocked',{className:'post'},null],
- ['unexpected asset host blocked',{src:'https://other.example/observer.js'},null]
-]) test(name,async()=>{const r=await run(opts);if(expected){assert.ok(r.text.endsWith(expected));assert.equal(r.calls,1)}else{assert.equal(r.text,undefined);assert.equal(r.calls,0)}});
+for(const [name,options,calls] of [
+ ['production', {hostname:'okkyachmad.com'},0],['private route',{pathname:'/private/'},0],['wrong body class',{bodyClass:'post'},0],['missing meta',{meta:false},0],['missing CSS',{css:''},0],['stale CSS',{css:'native-connect-01'},0],['disabled config',{config:{...config,enabled:false}},1],['stale config',{config:{...config,release:'0.1.0'}},1],['network down',{fail:true},1]
+])test(name+' — native fallback',async()=>{assert.deepEqual(await simulate(options),{calls,mutations:0})});

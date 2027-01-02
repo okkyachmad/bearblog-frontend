@@ -24,4 +24,4 @@ Bear Blog owns canonical routes, SEO, document markup, content, publishing, nati
 4. Check canonical/meta and rendered article remain original, no private indexing; measure extra transfer and network calls. No global libraries; warn owner if feature increases cost or complexity.
 5. Production rollout only after owner UAT, pinned versioned asset paths, backup Bear settings and documented removal rollback. Keep /preview/ and archive untouched until visual parity and separate cleanup approval.
 
-Connection test is intentionally a diagnostic only: visual lock is not yet implemented.
+Connection test v0.1 passed 9/9 by owner confirmation. Native v0.2.0 implements the visual migration on the three sandbox routes; browser visual parity is still a release gate. See native/README.md for intentional sandbox-only link and data limitations.

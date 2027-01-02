@@ -1,6 +1,9 @@
 {
   "version": "native-connect-01",
+  "release": "0.2.0",
   "environment": "sandbox",
   "hostname": "okkyachmadlainnya.bearblog.dev",
-  "enabled": true
+  "enabled": true,
+  "identity": "okkyachmad",
+  "bio": "Nonton film, ngulik teknologi, bikin ini itu, mikirin hal-hal random. Cuma bapack-bapack biasa yang belom berhenti penasaran dengan teknologi terbaru."
 }
